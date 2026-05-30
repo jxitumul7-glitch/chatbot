@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistente Técnico de Materiales Eléctricos</title>
+    <style>
+        :root {
+            --bg-main: #0b0f19;
+            --bg-card: #151f32;
+            --accent-cyan: #06b6d4;
+            --accent-blue: #3b82f6;
+            --text-white: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #22324d;
+            --bot-msg: #1e293b;
+            --user-msg: #0369a1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            height: 700px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 40px -15px rgba(0,0,0,0.7);
+            overflow: hidden;
+        }
+
+        /* Encabezado del Chat */
+        .chat-header {
+            background-color: #090d16;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .bot-avatar {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--text-white);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.4);
+        }
+
+        .header-status h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .header-status p {
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .header-status p::before {
+            content: "●";
+            color: #22c55e;
+            font-size: 0.9rem;
+        }
+
+        /* Área de Mensajes */
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 1rem;
+            border-radius: 12px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease-in-out forwards;
+        }
+
+        .bot-message {
+            background-color: var(--bot-msg);
+            color: var(--text-white);
+            align-self: flex-start;
+            border-top-left-radius: 2px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .user-message {
+            background-color: var(--user-msg);
+            color: var(--text-white);
+            align-self: flex-end;
+            border-top-right-radius: 2px;
+        }
+
+        /* Área de Opciones Interactivas */
+        .chat-options {
+            padding: 1.5rem;
+            background-color: #090d16;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            color: var(--text-white);
+            padding: 0.85rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .option-btn:hover {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(59, 130, 246, 0.1));
+            border-color: var(--accent-cyan);
+            padding-left: 1.5rem;
+        }
+
+        /* Datos de Rúbrica */
+        .student-footer {
+            text-align: center;
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background-color: #05070b;
+            border-top: 1px solid var(--border-color);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="bot-avatar">⚡</div>
+            <div class="header-status">
+                <h3>Asistente de Materiales Eléctricos</h3>
+                <p>Soporte Técnico y Cotizaciones</p>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="chat-options" id="chatOptions"></div>
+
+        <div class="student-footer">
+            Desarrollado por: Jorge Xitumul | Carné: 5190-20-17739 | Lógica de Sistemas
+        </div>
+    </div>
+
+    <script>
+        // Definición del árbol lógico (Decision Tree Map) para resolución automática de ventas y soporte
+        const botTree = {
+            inicio: {
+                mensaje: "¡Hola! Bienvenido al asistente interactivo de materiales eléctricos. Estoy aquí para guiarle técnicamente en su proyecto. ¿En qué área requiere apoyo hoy?",
+                opciones: [
+                    { texto: "📦 Conductores y Canalizaciones", siguiente: "conductores" },
+                    { texto: "📐 Cálculo y Selección de Transformadores", siguiente: "transformadores" },
+                    { texto: "🛡️ Protecciones y Tableros de Distribución", siguiente: "protecciones" },
+                    { texto: "🌱 Sistemas de Tierras Físicas", siguiente: "tierras" }
+                ]
+            },
+            conductores: {
+                mensaje: "Para conductores y canalizaciones, disponemos de marcas certificadas bajo normas internacionales. ¿Qué tipo de instalación está ejecutando?",
+                opciones: [
+                    { texto: "🏠 Residencial / Comercial de Baja Tensión (Cables THHN/THWN-2)", siguiente: "thhn" },
+                    { texto: "🏭 Industrial / Acometidas de Fuerza (Cables TTU / Subterráneos)", siguiente: "ttu" },
+                    { texto: "🛠️ Tuberías y Canalizaciones (EMT, IMC, PVC Eléctrico)", siguiente: "tuberias" },
+                    { texto: "↩️ Volver al menú principal", siguiente: "inicio" }
+                ]
+            },
+            thhn: {
+                mensaje: "Suministramos alambre y cable de cobre THHN/THWN-2 calibres desde 14 AWG hasta 4/0 AWG, marca certificada UL. Soporta 90°C en ambiente seco y es autoextinguible. ¿Qué acción desea realizar?",
+                opciones: [
+                    { texto: "📊 Ver tabla rápida de capacidad de corriente (Ampacidad)", siguiente: "ampacidad" },
+                    { texto: "📞 Enviar lista para cotizar con sala de ventas", siguiente: "contacto" },
+                    { texto: "↩️ Volver al inicio", siguiente: "inicio" }
+                ]
+            },
+            ampacidad: {
+                mensaje: "Capacidades máximas bajo norma (NEC):\n• Calibre 12 AWG: Soporta hasta 20A.\n• Calibre 10 AWG: Soporta hasta 30A.\n• Calibre 8 AWG: Soporta hasta 40A / 55A.\n¿Desea formalizar una cotización de estos materiales?",
+                opciones: [
+                    { texto: "📞 Sí, contactar un asesor de ventas", siguiente: "contacto" },
+                    { texto: "↩️ Volver al menú principal", siguiente: "inicio" }
+                ]
+            },
+            ttu: {
+                mensaje: "Para acometidas e instalaciones subterráneas directas sin ducto, contamos con cable TTU con aislamiento de polietileno reticulado (XLPE) y doble chaqueta protectora, resistente a ácidos, grasas y humedad. Calibres desde 8 AWG hasta 500 kcmil.",
+                opciones: [
+                    { texto: "📞 Solicitar cotización por bobina o metro", siguiente: "contacto" },
+                    { texto: "↩️ Volver al inicio", siguiente: "inicio" }
+                ]
+            },
+            tuberias: {
+                mensaje: "Contamos con stock completo de tubería rígida metálica (IMC) para exteriores e impacto pesado, ducto EMT para interiores comerciales, y PVC conduit eléctrico tipo pesado de 1/2\" hasta 4\", con sus accesorios certificados.",
+                opciones: [
+                    { texto: "📞 Enviar listado de tubos y curvas para cotizar", siguiente: "contacto" },
+                    { texto: "↩️ Volver al inicio", siguiente: "inicio" }
+                ]
+            },
+            transformadores: {
+                mensaje: "Área de Media Tensión. Todos los transformadores cumplen con normas IEEE / ANSI. ¿Qué configuración constructiva requiere?",
+                opciones: [
+                    { texto: "🟢 Transformador Tipo Padmounted (Pedestal) frente muerto", siguiente: "padmounted" },
+                    { texto: "🟤 Transformador Tipo Poste (Aéreo) Convencional", siguiente: "poste" },
+                    { texto: "↩️ Volver al menú principal", siguiente: "inicio" }
+                ]
+            },
+            padmounted: {
+                mensaje: "Ofrecemos transformadores tipo Padmounted trifásicos de operación radial o anillo. Voltajes primarios: 13.2 kV o 34.5 kV, con secundario en 208Y/120V o 480Y/277V. Capacidades desde 45 kVA hasta 2500 kVA.",
+                opciones: [
+                    { texto: "📐 Solicitar cotización técnica específica", siguiente: "contacto" },
+                    { texto: "↩️ Volver al inicio", siguiente: "inicio" }
+                ]
+            },
+            poste: {
+                mensaje: "Disponemos de transformadores aéreos monofásicos y trifásicos para montaje en poste, ideales para distribución industrial ligera o redes comunitarias. Capacidades: 15, 25, 37.5, 50, 75 y 100 kVA.",
+                opciones: [
+                    { texto: "📞 Solicitar precios y tiempos de entrega", siguiente: "contacto" },
+                    { texto: "↩️ Volver al inicio", siguiente: "inicio" }
+                ]
+            },
+            protecciones: {
+                mensaje: "Sección de Control y Resguardo Estructural. ¿Qué tipo de equipamiento necesita cotizar?",
+                opciones: [
+                    { texto: "⚡ Tableros de Distribución Comercial / Industrial", siguiente: "tableros" },
+                    { texto: "🔌 Interruptores Termomagnéticos (Breakers Enchufables o Caja Moldeada)", siguiente: "breakers" },
+                    { texto: "↩️ Volver al menú principal", siguiente: "inicio" }
+                ]
+            },
+            tableros: {
+                mensaje: "Manejamos centros de carga y tableros principales tipo NEMA 1 y NEMA 3R (intemperie), configuraciones desde 12 hasta 42 circuitos con zapatas principales o interruptor principal de hasta 400A.",
+                opciones: [
+                    { texto: "📞 Solicitar cotización de tablero configurado", siguiente: "contacto" },
+                    { texto: "↩️ Volver al inicio", siguiente: "inicio" }
+                ]
+            },
+            breakers: {
+                mensaje: "Disponemos de breakers residenciales de 1 y 2 polos (15A a 60A) e interruptores industriales de caja moldeada (MCCB) con capacidades de interrupción térmica y magnética de hasta 65kA.",
+                opciones: [
+                    { texto: "📞 Consultar inventario de amperajes", siguiente: "contacto" },
+                    { texto: "↩️ Volver al inicio", siguiente: "inicio" }
+                ]
+            },
+            tierras: {
+                mensaje: "Sub-sistema de Puesta a Tierra para protección de descargas atmosféricas y corrientes de falla. ¿Qué material busca?",
+                opciones: [
+                    { texto: "🔱 Varillas Copperweld y Conectores de Bronce", siguiente: "varillas" },
+                    { texto: "🧪 Compuesto Intensificador / Mejorador de Terreno", siguiente: "compuesto" },
+                    { texto: "↩️ Volver al menú principal", siguiente: "inicio" }
+                ]
+            },
+            varillas: {
+                mensaje: "Varillas de puesta a tierra con núcleo de acero de alta resistencia y recubrimiento electrolítico de cobre puro. Medidas comunes: 5/8\" y 3/4\" por 8 o 10 pies de longitud. También disponemos de soldadura exotérmica.",
+                opciones: [
+                    { texto: "📞 Cotizar kit de tierra física completo", siguiente: "contacto" },
+                    { texto: "↩️ Volver al inicio", siguiente: "inicio" }
+                ]
+            },
+            compuesto: {
+                mensaje: "El compuesto químico mejorador de terreno absorbe la humedad y reduce permanentemente la resistencia del suelo en pozos de tierra, asegurando lecturas óptimas de Ohmios en terrenos de alta resistividad.",
+                opciones: [
+                    { texto: "📦 Solicitar sacos de compuesto intensificador", siguiente: "contacto" },
+                    { texto: "↩️ Volver al inicio", siguiente: "inicio" }
+                ]
+            },
+            contacto: {
+                mensaje: "¡Excelente! Los datos de su consulta se han procesado de acuerdo con la ruta lógica seleccionada. Un asesor técnico-comercial de nuestra empresa se comunicará con usted de inmediato para formalizar su cotización con los mejores precios. Puede escribir a: ventas@servicios-electricos.com.gt o llamarnos al +(502) 2200-0000.",
+                opciones: [
+                    { texto: "🔄 Reiniciar Asistente Interactivo", siguiente: "inicio" }
+                ]
+            }
+        };
+
+        const chatMessages = document.getElementById('chatMessages');
+        const chatOptions = document.getElementById('chatOptions');
+
+        function appendMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', sender === 'bot' ? 'bot-message' : 'user-message');
+            msgDiv.innerText = text;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function renderNode(nodeKey) {
+            const node = botTree[nodeKey];
+            
+            // Simulación de escritura del chatbot
+            setTimeout(() => {
+                appendMessage(node.mensaje, 'bot');
+                
+                // Limpiar opciones anteriores y colocar las nuevas correspondientes al nodo
+                chatOptions.innerHTML = '';
+                node.opciones.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.classList.add('option-btn');
+                    btn.innerText = opt.texto;
+                    btn.onclick = () => {
+                        appendMessage(opt.texto, 'user');
+                        renderNode(opt.siguiente);
+                    };
+                    chatOptions.appendChild(btn);
+                });
+            }, 300);
+        }
+
+        // Iniciar el flujo interactivo en el nodo inicial
+        renderNode('inicio');
+    </script>
+</body>
+</html>
